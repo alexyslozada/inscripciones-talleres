@@ -1,0 +1,123 @@
+import { useEffect, useState } from 'react'
+import './App.css'
+
+type Taller = {
+  id: number
+  titulo: string
+  descripcion: string
+  fecha: string
+  cupo: number
+  inscritos: number
+}
+
+function App() {
+  const [talleres, setTalleres] = useState<Taller[]>([])
+  const [elegido, setElegido] = useState<Taller | null>(null)
+
+  const cargar = () =>
+    fetch('/api/talleres')
+      .then((r) => r.json())
+      .then(setTalleres)
+
+  useEffect(() => {
+    cargar()
+  }, [])
+
+  return (
+    <main>
+      <h1>Talleres</h1>
+      <ul className="talleres">
+        {talleres.map((t) => (
+          <li key={t.id} className="taller">
+            <h2>{t.titulo}</h2>
+            <p>{t.descripcion}</p>
+            <p className="fecha">{new Date(t.fecha).toLocaleString()}</p>
+            <p className="cupo">
+              {t.inscritos} / {t.cupo} inscritos
+            </p>
+            <button onClick={() => setElegido(t)}>Inscribirme</button>
+          </li>
+        ))}
+      </ul>
+
+      {elegido && (
+        <FormularioInscripcion
+          taller={elegido}
+          onCerrar={() => setElegido(null)}
+          onInscrito={() => {
+            setElegido(null)
+            cargar()
+          }}
+        />
+      )}
+    </main>
+  )
+}
+
+function FormularioInscripcion({
+  taller,
+  onCerrar,
+  onInscrito,
+}: {
+  taller: Taller
+  onCerrar: () => void
+  onInscrito: () => void
+}) {
+  const [nombre, setNombre] = useState('')
+  const [email, setEmail] = useState('')
+  const [error, setError] = useState('')
+
+  // Esc cierra el modal
+  useEffect(() => {
+    const alPresionar = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onCerrar()
+    }
+    window.addEventListener('keydown', alPresionar)
+    return () => window.removeEventListener('keydown', alPresionar)
+  }, [onCerrar])
+
+  const enviar = async (e: React.FormEvent) => {
+    e.preventDefault()
+    const r = await fetch(`/api/talleres/${taller.id}/inscripciones`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ nombre, email }),
+    })
+    if (!r.ok) {
+      setError((await r.json()).error)
+      return
+    }
+    onInscrito()
+  }
+
+  return (
+    // Clic en el fondo oscuro cierra el modal; clic dentro del formulario no
+    <div className="fondo-modal" onClick={(e) => e.target === e.currentTarget && onCerrar()}>
+      <form
+        className="inscripcion"
+        role="dialog"
+        aria-modal="true"
+        aria-label={`Inscripción: ${taller.titulo}`}
+        onSubmit={enviar}
+      >
+        <h2>Inscripción: {taller.titulo}</h2>
+        <input
+          autoFocus
+          placeholder="Nombre"
+          value={nombre}
+          onChange={(e) => setNombre(e.target.value)}
+        />
+        <input placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} />
+        {error && <p className="error">{error}</p>}
+        <div className="acciones">
+          <button type="submit">Confirmar</button>
+          <button type="button" onClick={onCerrar}>
+            Cancelar
+          </button>
+        </div>
+      </form>
+    </div>
+  )
+}
+
+export default App
