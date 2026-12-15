@@ -45,10 +45,20 @@ function App() {
             <h2>{t.titulo}</h2>
             <p>{t.descripcion}</p>
             <p className="fecha">{new Date(t.fecha).toLocaleString()}</p>
-            <p className="cupo">
-              {t.inscritos} / {t.cupo} inscritos
-            </p>
-            <button onClick={() => setElegido(t)}>Inscribirme</button>
+            <div className="cupo">
+              <div className="barra">
+                <div
+                  className="relleno"
+                  style={{ width: `${Math.min(100, (t.inscritos / t.cupo) * 100)}%` }}
+                />
+              </div>
+              <span>
+                {t.inscritos} / {t.cupo} inscritos
+              </span>
+            </div>
+            <button className="inscribirme" onClick={() => setElegido(t)}>
+              Inscribirme ahora
+            </button>
           </li>
         ))}
       </ul>
