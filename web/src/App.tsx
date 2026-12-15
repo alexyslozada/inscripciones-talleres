@@ -13,6 +13,7 @@ type Taller = {
 function App() {
   const [talleres, setTalleres] = useState<Taller[]>([])
   const [elegido, setElegido] = useState<Taller | null>(null)
+  const [busqueda, setBusqueda] = useState('')
 
   const cargar = () =>
     fetch('/api/talleres')
@@ -23,11 +24,23 @@ function App() {
     cargar()
   }, [])
 
+  const visibles = talleres.filter((t) =>
+    t.titulo.toLowerCase().includes(busqueda.trim().toLowerCase()),
+  )
+
   return (
     <main>
       <h1>Talleres</h1>
+      <input
+        className="buscador"
+        type="search"
+        placeholder="Buscar taller por título"
+        value={busqueda}
+        onChange={(e) => setBusqueda(e.target.value)}
+      />
+      {visibles.length === 0 && <p>No hay talleres que coincidan con «{busqueda}».</p>}
       <ul className="talleres">
-        {talleres.map((t) => (
+        {visibles.map((t) => (
           <li key={t.id} className="taller">
             <h2>{t.titulo}</h2>
             <p>{t.descripcion}</p>
