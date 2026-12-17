@@ -1,8 +1,25 @@
 import express from "express";
 import { pool } from "./db.js";
+import { esEmailValido } from "./validacion.js";
 
 const app = express();
 app.use(express.json());
+
+app.get("/api/health", async (_req, res) => {
+  let temporizador: NodeJS.Timeout | undefined;
+  try {
+    const timeout = new Promise<never>((_resolve, reject) => {
+      temporizador = setTimeout(() => reject(new Error("Tiempo de espera agotado")), 2000);
+    });
+    await Promise.race([pool.query("SELECT 1"), timeout]);
+    res.json({ estado: "ok", baseDeDatos: "ok" });
+  } catch (err) {
+    console.error("Health check: falló la conexión a PostgreSQL", err);
+    res.status(503).json({ estado: "error", baseDeDatos: "sin conexión" });
+  } finally {
+    clearTimeout(temporizador);
+  }
+});
 
 app.get("/api/talleres", async (_req, res) => {
   const { rows } = await pool.query(`
@@ -27,6 +44,10 @@ app.post("/api/talleres/:id/inscripciones", async (req, res) => {
   const email = typeof req.body?.email === "string" ? req.body.email.trim().toLowerCase() : "";
   if (!nombre || !email) {
     res.status(400).json({ error: "El nombre y el email son obligatorios" });
+    return;
+  }
+  if (!esEmailValido(email)) {
+    res.status(400).json({ error: "El email no tiene un formato válido" });
     return;
   }
 

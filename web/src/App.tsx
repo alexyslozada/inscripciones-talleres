@@ -14,11 +14,22 @@ const formatoFecha = new Intl.DateTimeFormat("es", {
   timeStyle: "short",
 });
 
+// Minúsculas y sin tildes, para que "diseno" encuentre "Diseño".
+function normalizar(texto: string) {
+  return texto.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
+}
+
 export default function App() {
   const [talleres, setTalleres] = useState<Taller[]>([]);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState("");
   const [seleccionado, setSeleccionado] = useState<Taller | null>(null);
+  const [busqueda, setBusqueda] = useState("");
+
+  const termino = normalizar(busqueda.trim());
+  const talleresFiltrados = termino
+    ? talleres.filter((t) => normalizar(t.titulo).includes(termino))
+    : talleres;
 
   async function cargarTalleres() {
     try {
@@ -42,8 +53,19 @@ export default function App() {
       <h1>Talleres</h1>
       {cargando && <p>Cargando talleres…</p>}
       {error && <p className="error">{error}</p>}
+      <input
+        type="search"
+        className="buscador"
+        placeholder="Buscar por título…"
+        aria-label="Buscar talleres por título"
+        value={busqueda}
+        onChange={(e) => setBusqueda(e.target.value)}
+      />
+      {!cargando && termino && talleresFiltrados.length === 0 && (
+        <p>No hay talleres que coincidan con «{busqueda.trim()}».</p>
+      )}
       <ul className="talleres">
-        {talleres.map((t) => (
+        {talleresFiltrados.map((t) => (
           <li key={t.id} className="tarjeta">
             <h2>{t.titulo}</h2>
             <p>{t.descripcion}</p>
@@ -52,7 +74,9 @@ export default function App() {
               <span>
                 {t.inscritos} / {t.cupo} inscritos
               </span>
-              <button onClick={() => setSeleccionado(t)}>Inscribirme</button>
+              <button className="inscribir" onClick={() => setSeleccionado(t)}>
+                Inscribirme ahora
+              </button>
             </div>
           </li>
         ))}
