@@ -74,10 +74,12 @@ app.post("/api/talleres/:id/inscripciones", async (req, res) => {
   }
 });
 
-app.use((err: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
-  console.error(err);
-  res.status(500).json({ error: "Error interno del servidor" });
-});
+app.use(
+  (err: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
+    console.error(err);
+    res.status(500).json({ error: "Error interno del servidor" });
+  },
+);
 
 const port = Number(process.env.PORT ?? 3000);
 app.listen(port, () => {

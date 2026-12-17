@@ -16,7 +16,10 @@ const formatoFecha = new Intl.DateTimeFormat("es", {
 
 // Minúsculas y sin tildes, para que "diseno" encuentre "Diseño".
 function normalizar(texto: string) {
-  return texto.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
+  return texto
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "")
+    .toLowerCase();
 }
 
 export default function App() {
