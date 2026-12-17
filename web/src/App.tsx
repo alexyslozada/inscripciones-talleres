@@ -1,0 +1,143 @@
+import { useEffect, useRef, useState, type FormEvent } from "react";
+
+type Taller = {
+  id: number;
+  titulo: string;
+  descripcion: string;
+  fecha: string;
+  cupo: number;
+  inscritos: number;
+};
+
+const formatoFecha = new Intl.DateTimeFormat("es", {
+  dateStyle: "full",
+  timeStyle: "short",
+});
+
+export default function App() {
+  const [talleres, setTalleres] = useState<Taller[]>([]);
+  const [cargando, setCargando] = useState(true);
+  const [error, setError] = useState("");
+  const [seleccionado, setSeleccionado] = useState<Taller | null>(null);
+
+  async function cargarTalleres() {
+    try {
+      const res = await fetch("/api/talleres");
+      if (!res.ok) throw new Error();
+      setTalleres(await res.json());
+      setError("");
+    } catch {
+      setError("No se pudieron cargar los talleres.");
+    } finally {
+      setCargando(false);
+    }
+  }
+
+  useEffect(() => {
+    cargarTalleres();
+  }, []);
+
+  return (
+    <main>
+      <h1>Talleres</h1>
+      {cargando && <p>Cargando talleres…</p>}
+      {error && <p className="error">{error}</p>}
+      <ul className="talleres">
+        {talleres.map((t) => (
+          <li key={t.id} className="tarjeta">
+            <h2>{t.titulo}</h2>
+            <p>{t.descripcion}</p>
+            <p className="fecha">{formatoFecha.format(new Date(t.fecha))}</p>
+            <div className="pie">
+              <span>
+                {t.inscritos} / {t.cupo} inscritos
+              </span>
+              <button onClick={() => setSeleccionado(t)}>Inscribirme</button>
+            </div>
+          </li>
+        ))}
+      </ul>
+      {seleccionado && (
+        <ModalInscripcion
+          taller={seleccionado}
+          onCerrar={() => setSeleccionado(null)}
+          onInscrito={() => {
+            setSeleccionado(null);
+            cargarTalleres();
+          }}
+        />
+      )}
+    </main>
+  );
+}
+
+type ModalProps = {
+  taller: Taller;
+  onCerrar: () => void;
+  onInscrito: () => void;
+};
+
+function ModalInscripcion({ taller, onCerrar, onInscrito }: ModalProps) {
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const [nombre, setNombre] = useState("");
+  const [email, setEmail] = useState("");
+  const [enviando, setEnviando] = useState(false);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    dialogRef.current?.showModal();
+  }, []);
+
+  async function enviar(e: FormEvent) {
+    e.preventDefault();
+    setEnviando(true);
+    setError("");
+    try {
+      const res = await fetch(`/api/talleres/${taller.id}/inscripciones`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ nombre, email }),
+      });
+      if (!res.ok) {
+        const datos = await res.json().catch(() => null);
+        throw new Error(datos?.error ?? "No se pudo completar la inscripción.");
+      }
+      onInscrito();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "No se pudo completar la inscripción.");
+      setEnviando(false);
+    }
+  }
+
+  return (
+    <dialog
+      ref={dialogRef}
+      className="modal"
+      // Esc dispara "close" en el <dialog> nativo.
+      onClose={onCerrar}
+      // Un clic en el fondo llega al propio <dialog>, no a su contenido.
+      onClick={(e) => e.target === e.currentTarget && onCerrar()}
+    >
+      <form onSubmit={enviar}>
+        <h2>Inscribirme en «{taller.titulo}»</h2>
+        <label>
+          Nombre
+          <input value={nombre} onChange={(e) => setNombre(e.target.value)} required autoFocus />
+        </label>
+        <label>
+          Email
+          <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
+        </label>
+        {error && <p className="error">{error}</p>}
+        <div className="acciones">
+          <button type="button" className="secundario" onClick={onCerrar}>
+            Cancelar
+          </button>
+          <button type="submit" disabled={enviando}>
+            {enviando ? "Enviando…" : "Inscribirme"}
+          </button>
+        </div>
+      </form>
+    </dialog>
+  );
+}
