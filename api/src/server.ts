@@ -5,6 +5,22 @@ import { esEmailValido } from "./validacion.js";
 const app = express();
 app.use(express.json());
 
+app.get("/api/health", async (_req, res) => {
+  let temporizador: NodeJS.Timeout | undefined;
+  try {
+    const timeout = new Promise<never>((_resolve, reject) => {
+      temporizador = setTimeout(() => reject(new Error("Tiempo de espera agotado")), 2000);
+    });
+    await Promise.race([pool.query("SELECT 1"), timeout]);
+    res.json({ estado: "ok", baseDeDatos: "ok" });
+  } catch (err) {
+    console.error("Health check: falló la conexión a PostgreSQL", err);
+    res.status(503).json({ estado: "error", baseDeDatos: "sin conexión" });
+  } finally {
+    clearTimeout(temporizador);
+  }
+});
+
 app.get("/api/talleres", async (_req, res) => {
   const { rows } = await pool.query(`
     SELECT t.id, t.titulo, t.descripcion, t.fecha, t.cupo,
