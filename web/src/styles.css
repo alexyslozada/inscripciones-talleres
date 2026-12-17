@@ -56,6 +56,14 @@ main {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.pie .inscribir {
+  width: 100%;
+  background: #1f3a5f;
+  color: #fff;
 }
 
 button {
