@@ -71,9 +71,26 @@ export default function App() {
             <p>{t.descripcion}</p>
             <p className="fecha">{formatoFecha.format(new Date(t.fecha))}</p>
             <div className="pie">
-              <span>
-                {t.inscritos} / {t.cupo} inscritos
-              </span>
+              <div className="cupo">
+                <div
+                  className="barra"
+                  role="progressbar"
+                  aria-label={`Cupo de ${t.titulo}`}
+                  aria-valuemin={0}
+                  aria-valuemax={t.cupo}
+                  aria-valuenow={t.inscritos}
+                >
+                  <div
+                    className="relleno"
+                    style={{
+                      width: `${Math.min(100, (t.inscritos / t.cupo) * 100)}%`,
+                    }}
+                  />
+                </div>
+                <span>
+                  {t.inscritos} / {t.cupo} inscritos
+                </span>
+              </div>
               <button className="inscribir" onClick={() => setSeleccionado(t)}>
                 Inscribirme ahora
               </button>
