@@ -94,8 +94,12 @@ export default function App() {
                   {t.inscritos} / {t.cupo} inscritos
                 </span>
               </div>
-              <button className="inscribir" onClick={() => setSeleccionado(t)}>
-                Inscribirme ahora
+              <button
+                className="inscribir"
+                disabled={t.inscritos >= t.cupo}
+                onClick={() => setSeleccionado(t)}
+              >
+                {t.inscritos >= t.cupo ? "Cupo lleno" : "Inscribirme ahora"}
               </button>
             </div>
           </li>

@@ -51,26 +51,48 @@ app.post("/api/talleres/:id/inscripciones", async (req, res) => {
     return;
   }
 
-  const taller = await pool.query("SELECT 1 FROM talleres WHERE id = $1", [tallerId]);
-  if (taller.rowCount === 0) {
-    res.status(404).json({ error: "El taller no existe" });
-    return;
-  }
-
+  // Transacción: el FOR UPDATE bloquea la fila del taller, así dos inscripciones
+  // al mismo tiempo no pueden pasarse del cupo.
+  const cliente = await pool.connect();
   try {
-    const { rows } = await pool.query(
+    await cliente.query("BEGIN");
+    const taller = await cliente.query("SELECT cupo FROM talleres WHERE id = $1 FOR UPDATE", [
+      tallerId,
+    ]);
+    if (taller.rowCount === 0) {
+      await cliente.query("ROLLBACK");
+      res.status(404).json({ error: "El taller no existe" });
+      return;
+    }
+
+    // Se cuenta después de tener el bloqueo: así se ven las inscripciones que acaban de entrar.
+    const inscritos = await cliente.query(
+      "SELECT count(*)::int AS total FROM inscripciones WHERE taller_id = $1",
+      [tallerId],
+    );
+    if (inscritos.rows[0].total >= taller.rows[0].cupo) {
+      await cliente.query("ROLLBACK");
+      res.status(409).json({ error: "El taller ya no tiene cupo" });
+      return;
+    }
+
+    const { rows } = await cliente.query(
       `INSERT INTO inscripciones (taller_id, nombre, email)
        VALUES ($1, $2, $3)
        RETURNING id, taller_id, nombre, email, creado_en`,
       [tallerId, nombre, email],
     );
+    await cliente.query("COMMIT");
     res.status(201).json(rows[0]);
   } catch (err) {
+    await cliente.query("ROLLBACK");
     if ((err as { code?: string }).code === "23505") {
       res.status(409).json({ error: "Ese email ya está inscrito en este taller" });
       return;
     }
     throw err;
+  } finally {
+    cliente.release();
   }
 });
 

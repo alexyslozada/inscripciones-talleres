@@ -86,6 +86,11 @@ main {
   color: #fff;
 }
 
+.pie .inscribir:disabled {
+  background: #9aa7b6;
+  cursor: not-allowed;
+}
+
 button {
   border: 0;
   border-radius: 8px;
