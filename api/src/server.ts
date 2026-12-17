@@ -1,5 +1,6 @@
 import express from "express";
 import { pool } from "./db.js";
+import { esEmailValido } from "./validacion.js";
 
 const app = express();
 app.use(express.json());
@@ -27,6 +28,10 @@ app.post("/api/talleres/:id/inscripciones", async (req, res) => {
   const email = typeof req.body?.email === "string" ? req.body.email.trim().toLowerCase() : "";
   if (!nombre || !email) {
     res.status(400).json({ error: "El nombre y el email son obligatorios" });
+    return;
+  }
+  if (!esEmailValido(email)) {
+    res.status(400).json({ error: "El email no tiene un formato válido" });
     return;
   }
 
