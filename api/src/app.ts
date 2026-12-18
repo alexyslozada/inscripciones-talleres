@@ -96,6 +96,29 @@ app.post("/api/talleres/:id/inscripciones", async (req, res) => {
   }
 });
 
+app.delete("/api/talleres/:id/inscripciones/:inscripcionId", async (req, res) => {
+  const tallerId = Number(req.params.id);
+  const inscripcionId = Number(req.params.inscripcionId);
+  if (!Number.isInteger(tallerId) || tallerId <= 0) {
+    res.status(400).json({ error: "El id del taller no es válido" });
+    return;
+  }
+  if (!Number.isInteger(inscripcionId) || inscripcionId <= 0) {
+    res.status(400).json({ error: "El id de la inscripción no es válido" });
+    return;
+  }
+
+  const { rowCount } = await pool.query(
+    "DELETE FROM inscripciones WHERE id = $1 AND taller_id = $2",
+    [inscripcionId, tallerId],
+  );
+  if (rowCount === 0) {
+    res.status(404).json({ error: "La inscripción no existe" });
+    return;
+  }
+  res.status(204).end();
+});
+
 app.use(
   (err: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
     console.error(err);

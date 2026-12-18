@@ -115,3 +115,18 @@ Errores:
 | 404 | El taller no existe | No hay un taller con ese id |
 | 409 | Ese email ya está inscrito en este taller | El email ya tiene una inscripción en ese taller |
 | 500 | Error interno del servidor | Cualquier otro error |
+
+### `DELETE /api/talleres/:id/inscripciones/:inscripcionId`
+
+Cancela la inscripción `:inscripcionId` del taller `:id`.
+
+Respuesta `204 No Content`, sin cuerpo.
+
+Errores:
+
+| Código | Mensaje | Cuándo |
+|---|---|---|
+| 400 | El id del taller no es válido | `:id` no es un entero positivo |
+| 400 | El id de la inscripción no es válido | `:inscripcionId` no es un entero positivo |
+| 404 | La inscripción no existe | No hay una inscripción con ese id en ese taller |
+| 500 | Error interno del servidor | Cualquier otro error |

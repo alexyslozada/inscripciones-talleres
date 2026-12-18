@@ -48,3 +48,19 @@ describe("POST /api/talleres/:id/inscripciones", () => {
     assert.deepEqual(await res.json(), { error: "El email no tiene un formato válido" });
   });
 });
+
+describe("DELETE /api/talleres/:id/inscripciones/:inscripcionId", () => {
+  test("responde 400 si el id del taller no es válido", async () => {
+    const res = await fetch(`${baseUrl}/api/talleres/abc/inscripciones/1`, { method: "DELETE" });
+
+    assert.equal(res.status, 400);
+    assert.deepEqual(await res.json(), { error: "El id del taller no es válido" });
+  });
+
+  test("responde 400 si el id de la inscripción no es válido", async () => {
+    const res = await fetch(`${baseUrl}/api/talleres/1/inscripciones/0`, { method: "DELETE" });
+
+    assert.equal(res.status, 400);
+    assert.deepEqual(await res.json(), { error: "El id de la inscripción no es válido" });
+  });
+});
