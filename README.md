@@ -81,6 +81,29 @@ Devuelve todos los talleres ordenados por fecha, con la cantidad de inscritos.
 ]
 ```
 
+### `GET /api/talleres/:id/inscripciones`
+
+Devuelve las inscripciones del taller `:id`, de la más antigua a la más reciente.
+
+```json
+[
+  {
+    "id": 7,
+    "nombre": "Ana Torres",
+    "email": "ana.torres@example.com",
+    "creado_en": "2026-12-17T03:30:00.000Z"
+  }
+]
+```
+
+Errores:
+
+| Código | Mensaje | Cuándo |
+|---|---|---|
+| 400 | El id del taller no es válido | `:id` no es un entero positivo |
+| 404 | El taller no existe | No hay un taller con ese id |
+| 500 | Error interno del servidor | Cualquier otro error |
+
 ### `POST /api/talleres/:id/inscripciones`
 
 Inscribe a una persona en el taller `:id`.

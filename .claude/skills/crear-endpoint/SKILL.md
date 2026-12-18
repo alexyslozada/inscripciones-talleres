@@ -1,6 +1,7 @@
 ---
 name: crear-endpoint
-description: Endpoints de la API.
+description: Crea un endpoint nuevo en la API de inscripciones a talleres (Express + PostgreSQL) con la estructura del equipo, con migración si hace falta, test con node:test y README.
+when_to_use: Cuando pidan agregar, crear o exponer una ruta o un endpoint de la API, aunque no digan «endpoint». Ejemplos: «lista los inscritos de un taller», «permite cancelar una inscripción», «agrega una ruta para editar un taller».
 ---
 
 # Crear un endpoint en la API

@@ -33,6 +33,29 @@ app.get("/api/talleres", async (_req, res) => {
   res.json(rows);
 });
 
+app.get("/api/talleres/:id/inscripciones", async (req, res) => {
+  const tallerId = Number(req.params.id);
+  if (!Number.isInteger(tallerId) || tallerId <= 0) {
+    res.status(400).json({ error: "El id del taller no es válido" });
+    return;
+  }
+
+  const taller = await pool.query("SELECT 1 FROM talleres WHERE id = $1", [tallerId]);
+  if (taller.rowCount === 0) {
+    res.status(404).json({ error: "El taller no existe" });
+    return;
+  }
+
+  const { rows } = await pool.query(
+    `SELECT id, nombre, email, creado_en
+     FROM inscripciones
+     WHERE taller_id = $1
+     ORDER BY creado_en`,
+    [tallerId],
+  );
+  res.json(rows);
+});
+
 app.post("/api/talleres/:id/inscripciones", async (req, res) => {
   const tallerId = Number(req.params.id);
   if (!Number.isInteger(tallerId) || tallerId <= 0) {

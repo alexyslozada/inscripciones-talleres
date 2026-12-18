@@ -64,3 +64,12 @@ describe("DELETE /api/talleres/:id/inscripciones/:inscripcionId", () => {
     assert.deepEqual(await res.json(), { error: "El id de la inscripción no es válido" });
   });
 });
+
+describe("GET /api/talleres/:id/inscripciones", () => {
+  test("responde 400 si el id del taller no es válido", async () => {
+    const res = await fetch(`${baseUrl}/api/talleres/abc/inscripciones`);
+
+    assert.equal(res.status, 400);
+    assert.deepEqual(await res.json(), { error: "El id del taller no es válido" });
+  });
+});
