@@ -8,7 +8,7 @@
     {
       "name": "talleres-equipo",
       "source": "./plugins/talleres-equipo",
-      "description": "Skill crear-endpoint y hook de calidad (Prettier, oxlint y tsc en cada edición)"
+      "description": "Skill crear-endpoint, hook de calidad (Prettier, oxlint y tsc en cada edición) y MCP de la base (dbhub)"
     },
     {
       "name": "tally",
