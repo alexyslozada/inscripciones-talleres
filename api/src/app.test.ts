@@ -73,3 +73,41 @@ describe("GET /api/talleres/:id/inscripciones", () => {
     assert.deepEqual(await res.json(), { error: "El id del taller no es válido" });
   });
 });
+
+describe("PATCH /api/talleres/:id/inscripciones/:inscripcionId", () => {
+  function cambiarEmail(tallerId: string, inscripcionId: string, cuerpo: object) {
+    return fetch(`${baseUrl}/api/talleres/${tallerId}/inscripciones/${inscripcionId}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(cuerpo),
+    });
+  }
+
+  test("responde 400 si el id del taller no es válido", async () => {
+    const res = await cambiarEmail("abc", "1", { email: "ana@ejemplo.com" });
+
+    assert.equal(res.status, 400);
+    assert.deepEqual(await res.json(), { error: "El id del taller no es válido" });
+  });
+
+  test("responde 400 si el id de la inscripción no es válido", async () => {
+    const res = await cambiarEmail("1", "0", { email: "ana@ejemplo.com" });
+
+    assert.equal(res.status, 400);
+    assert.deepEqual(await res.json(), { error: "El id de la inscripción no es válido" });
+  });
+
+  test("responde 400 si falta el email", async () => {
+    const res = await cambiarEmail("1", "1", {});
+
+    assert.equal(res.status, 400);
+    assert.deepEqual(await res.json(), { error: "El email es obligatorio" });
+  });
+
+  test("responde 400 si el email no tiene formato válido", async () => {
+    const res = await cambiarEmail("1", "1", { email: "ana-sin-arroba" });
+
+    assert.equal(res.status, 400);
+    assert.deepEqual(await res.json(), { error: "El email no tiene un formato válido" });
+  });
+});
