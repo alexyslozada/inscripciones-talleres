@@ -1,9 +1,0 @@
-{
-  "$schema": "https://anthropic.com/claude-code/plugin.schema.json",
-  "name": "talleres-equipo",
-  "version": "0.1.0",
-  "description": "Skills, hooks y MCP del equipo de inscripciones a talleres",
-  "author": {
-    "name": "EDteam"
-  }
-}
