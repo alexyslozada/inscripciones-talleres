@@ -153,3 +153,37 @@ Errores:
 | 400 | El id de la inscripción no es válido | `:inscripcionId` no es un entero positivo |
 | 404 | La inscripción no existe | No hay una inscripción con ese id en ese taller |
 | 500 | Error interno del servidor | Cualquier otro error |
+
+### `PATCH /api/talleres/:id/inscripciones/:inscripcionId`
+
+Cambia el email de la inscripción `:inscripcionId` del taller `:id`.
+
+Cuerpo:
+
+```json
+{ "email": "ana.torres@example.com" }
+```
+
+Respuesta `200 OK` con la inscripción actualizada:
+
+```json
+{
+  "id": 7,
+  "taller_id": 1,
+  "nombre": "Ana Torres",
+  "email": "ana.torres@example.com",
+  "creado_en": "2026-12-01T15:04:05.000Z"
+}
+```
+
+Errores:
+
+| Código | Mensaje | Cuándo |
+|---|---|---|
+| 400 | El id del taller no es válido | `:id` no es un entero positivo |
+| 400 | El id de la inscripción no es válido | `:inscripcionId` no es un entero positivo |
+| 400 | El email es obligatorio | Falta `email` o está vacío |
+| 400 | El email no tiene un formato válido | `email` no tiene forma de email |
+| 404 | La inscripción no existe | No hay una inscripción con ese id en ese taller |
+| 409 | Ese email ya está inscrito en este taller | Otra inscripción del mismo taller ya usa ese email |
+| 500 | Error interno del servidor | Cualquier otro error |

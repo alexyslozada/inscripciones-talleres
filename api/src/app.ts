@@ -142,6 +142,49 @@ app.delete("/api/talleres/:id/inscripciones/:inscripcionId", async (req, res) =>
   res.status(204).end();
 });
 
+app.patch("/api/talleres/:id/inscripciones/:inscripcionId", async (req, res) => {
+  const tallerId = Number(req.params.id);
+  const inscripcionId = Number(req.params.inscripcionId);
+  if (!Number.isInteger(tallerId) || tallerId <= 0) {
+    res.status(400).json({ error: "El id del taller no es válido" });
+    return;
+  }
+  if (!Number.isInteger(inscripcionId) || inscripcionId <= 0) {
+    res.status(400).json({ error: "El id de la inscripción no es válido" });
+    return;
+  }
+
+  const email = typeof req.body?.email === "string" ? req.body.email.trim().toLowerCase() : "";
+  if (!email) {
+    res.status(400).json({ error: "El email es obligatorio" });
+    return;
+  }
+  if (!esEmailValido(email)) {
+    res.status(400).json({ error: "El email no tiene un formato válido" });
+    return;
+  }
+
+  try {
+    const { rows } = await pool.query(
+      `UPDATE inscripciones SET email = $1
+       WHERE id = $2 AND taller_id = $3
+       RETURNING id, taller_id, nombre, email, creado_en`,
+      [email, inscripcionId, tallerId],
+    );
+    if (rows.length === 0) {
+      res.status(404).json({ error: "La inscripción no existe" });
+      return;
+    }
+    res.json(rows[0]);
+  } catch (err) {
+    if ((err as { code?: string }).code === "23505") {
+      res.status(409).json({ error: "Ese email ya está inscrito en este taller" });
+      return;
+    }
+    throw err;
+  }
+});
+
 app.use(
   (err: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
     console.error(err);
