@@ -2,6 +2,8 @@
 
 Aplicación para listar talleres e inscribirse en ellos.
 
+_Última actualización: 19 de diciembre de 2026._
+
 | Carpeta | Contenido |
 |---|---|
 | `db/` | Esquema (`01-schema.sql`) y datos de ejemplo (`02-datos.sql`) de PostgreSQL |
