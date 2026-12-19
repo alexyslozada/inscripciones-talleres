@@ -60,6 +60,19 @@ npm run dev
 
 Queda en http://localhost:5173. Vite redirige las peticiones a `/api` hacia la API en `localhost:3000`, así que la API debe estar corriendo.
 
+## Cómo correr los tests
+
+Los tests de la API usan `node:test` y están junto al código (`src/*.test.ts`). Desde la raíz del repositorio:
+
+```sh
+cd api
+npm install
+npm run typecheck
+npm test
+```
+
+`npm run typecheck` revisa los tipos con `tsc --noEmit` sin generar archivos, y `npm test` ejecuta todos los `src/**/*.test.ts`. Los tests actuales no necesitan la base de datos levantada.
+
 ## Endpoints de la API
 
 Todas las respuestas son JSON. Los errores tienen la forma `{ "error": "mensaje" }`.
